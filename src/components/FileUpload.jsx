@@ -1,12 +1,4 @@
 import { useId, useRef, useState } from 'react';
-import {
-  AlertCircle,
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  FileUp,
-  Trash2,
-} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { deleteTaskReport, extractApiError, uploadTaskReport } from '@/lib/api';
 import {
@@ -84,8 +76,8 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
     <div
       className={
         compact
-          ? 'mt-2.5 rounded-lg border border-zinc-200/80 bg-zinc-50/70 px-3 py-2'
-          : 'rounded-lg border border-zinc-200 bg-zinc-50 p-3'
+          ? 'mt-3 rounded border border-[#e4ddd3] bg-[#faf8f5] px-3 py-2'
+          : 'rounded border border-[#e4ddd3] bg-[#faf8f5] p-3'
       }
     >
       <input
@@ -101,17 +93,16 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
 
       {report ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-zinc-700">
-            <FileText className="size-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+          <div className="flex min-w-0 items-center gap-2 text-xs text-[#44403c]">
             <a
               href={report.url}
               target="_blank"
               rel="noreferrer"
-              className="truncate font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-700"
+              className="truncate font-medium text-[#1c1917] underline decoration-[#d6cec2] underline-offset-2 hover:decoration-[#9a3412]"
             >
               {report.originalName}
             </a>
-            <span className="shrink-0 text-[11px] text-zinc-500">
+            <span className="shrink-0 text-[11px] text-[#78716c]">
               ({formatReportSize(report.size)})
             </span>
           </div>
@@ -121,10 +112,9 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
               href={report.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
+              className="rounded border border-[#d6cec2] bg-white px-2 py-1 text-[11px] font-medium text-[#1c1917] hover:bg-[#f3efe9]"
             >
               View
-              <ExternalLink className="size-3" aria-hidden="true" />
             </a>
             <Button
               type="button"
@@ -132,7 +122,7 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
               size="sm"
               disabled={isBusy}
               onClick={triggerPicker}
-              className="h-6.5 border-zinc-200 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
+              className="h-6.5 border-[#d6cec2] bg-white px-2 text-[11px] font-medium text-[#44403c] hover:bg-[#f3efe9]"
             >
               {busyAction === 'upload' ? 'Uploading...' : 'Replace'}
             </Button>
@@ -143,9 +133,8 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
               disabled={isBusy}
               onClick={handleRemove}
               aria-label={`Remove report for ${task.title}`}
-              className="h-6.5 border-zinc-200 bg-white px-2 text-[11px] font-medium text-rose-600 hover:border-rose-200 hover:bg-rose-50"
+              className="h-6.5 border-[#fecaca] bg-white px-2 text-[11px] font-medium text-[#991b1b] hover:bg-[#fef2f2]"
             >
-              <Trash2 className="size-3" aria-hidden="true" />
               {busyAction === 'remove' ? 'Removing...' : 'Remove'}
             </Button>
           </div>
@@ -153,10 +142,10 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-zinc-700">
+            <p className="text-xs font-medium text-[#1c1917]">
               {isCompleted ? 'Completion Report' : 'Task Report'}
             </p>
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-[11px] text-[#78716c]">
               {isCompleted
                 ? 'Task completed — upload report (PDF, JPG, PNG up to 10 MB).'
                 : 'Attach report after completing (PDF, JPG, PNG up to 10 MB).'}
@@ -171,11 +160,10 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
             onClick={triggerPicker}
             className={
               isCompleted
-                ? 'h-7 bg-zinc-900 px-2.5 text-xs font-medium text-white hover:bg-zinc-800'
-                : 'h-7 border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100'
+                ? 'h-7 bg-[#9a3412] px-2.5 text-xs font-medium text-[#faf8f5] hover:bg-[#7c2d12]'
+                : 'h-7 border-[#d6cec2] bg-white px-2.5 text-xs font-medium text-[#44403c] hover:bg-[#f3efe9]'
             }
           >
-            <FileUp className="size-3.5" aria-hidden="true" />
             {busyAction === 'upload'
               ? 'Uploading...'
               : isCompleted
@@ -186,20 +174,13 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
       )}
 
       {error && (
-        <p
-          role="alert"
-          className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-rose-600"
-        >
-          <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
+        <p role="alert" className="mt-2 text-[11px] font-medium text-[#991b1b]">
+          {error}
         </p>
       )}
 
       {statusMessage && !error && (
-        <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
-          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{statusMessage}</span>
-        </p>
+        <p className="mt-2 text-[11px] font-medium text-[#166534]">{statusMessage}</p>
       )}
     </div>
   );

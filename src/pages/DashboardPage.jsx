@@ -1,28 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Circle,
-  Eye,
-  FileText,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Trash2,
-  Users,
-} from 'lucide-react';
 import CreateTaskForm from '@/components/CreateTaskForm';
 import TaskDetailsModal from '@/components/TaskDetailsModal';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   deleteTask,
   extractApiError,
@@ -160,14 +141,14 @@ export default function DashboardPage() {
   const completedCount = tasks.filter((t) => t.completed).length;
 
   return (
-    <main className="min-h-[calc(100svh-140px)] bg-zinc-50 px-4 py-10 sm:px-6">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-8">
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e4ddd3] pb-5">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1c1917]">
               Dashboard
             </h1>
-            <p className="mt-1 text-sm text-zinc-600">
+            <p className="mt-1 text-sm text-[#6b655e]">
               Live tasks and team directory persisted in MongoDB.
             </p>
           </div>
@@ -178,22 +159,17 @@ export default function DashboardPage() {
               variant="outline"
               onClick={loadDashboardData}
               disabled={loading}
-              className="h-9 gap-1.5 border-zinc-300 text-zinc-800"
+              className="h-9 border-[#d6cec2] bg-white text-xs font-medium text-[#1c1917] hover:bg-[#f3efe9]"
             >
-              <RefreshCw
-                className={cn('size-3.5', loading && 'animate-spin')}
-                aria-hidden="true"
-              />
-              Refresh
+              {loading ? 'Refreshing...' : 'Refresh'}
             </Button>
             <Link
               to="/tasks"
               className={cn(
                 buttonVariants({ size: 'default' }),
-                'h-9 gap-1.5 bg-zinc-900 text-white hover:bg-zinc-800'
+                'h-9 bg-[#9a3412] text-xs font-semibold text-[#faf8f5] hover:bg-[#7c2d12]'
               )}
             >
-              <Plus className="size-3.5" aria-hidden="true" />
               New Task
             </Link>
           </div>
@@ -202,131 +178,123 @@ export default function DashboardPage() {
         {error && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#991b1b]"
           >
-            <div className="flex items-center gap-2">
-              <AlertCircle className="size-4 shrink-0 text-rose-600" />
-              <span>{error}</span>
-            </div>
+            <span>{error}</span>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={loadDashboardData}
-              className="border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
+              className="border-[#fca5a5] bg-white text-[#991b1b] hover:bg-[#fee2e2]"
             >
               Retry
             </Button>
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Card className="border-zinc-200 bg-white py-4 shadow-xs">
-            <CardHeader className="pb-1">
-              <CardDescription className="text-xs font-medium text-zinc-500">
-                Total Tasks
-              </CardDescription>
-              <CardTitle className="text-2xl font-bold text-zinc-900">
-                {loading ? '—' : tasks.length}
-              </CardTitle>
-            </CardHeader>
-          </Card>
+        <div className="grid divide-y divide-[#e4ddd3] rounded-md border border-[#e4ddd3] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-[#78716c]">
+              Total Tasks
+            </p>
+            <p className="mt-1 text-2xl font-bold text-[#1c1917]">
+              {loading ? '-' : tasks.length}
+            </p>
+          </div>
 
-          <Card className="border-zinc-200 bg-white py-4 shadow-xs">
-            <CardHeader className="pb-1">
-              <CardDescription className="text-xs font-medium text-zinc-500">
-                Completed
-              </CardDescription>
-              <CardTitle className="text-2xl font-bold text-zinc-900">
-                {loading ? '—' : completedCount}
-              </CardTitle>
-            </CardHeader>
-          </Card>
+          <div className="p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-[#78716c]">
+              Completed
+            </p>
+            <p className="mt-1 text-2xl font-bold text-[#166534]">
+              {loading ? '-' : completedCount}
+            </p>
+          </div>
 
-          <Card className="border-zinc-200 bg-white py-4 shadow-xs">
-            <CardHeader className="pb-1">
-              <CardDescription className="text-xs font-medium text-zinc-500">
-                Team Members
-              </CardDescription>
-              <CardTitle className="text-2xl font-bold text-zinc-900">
-                {loading ? '—' : users.length}
-              </CardTitle>
-            </CardHeader>
-          </Card>
+          <div className="p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-[#78716c]">
+              Team Members
+            </p>
+            <p className="mt-1 text-2xl font-bold text-[#1c1917]">
+              {loading ? '-' : users.length}
+            </p>
+          </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="border-zinc-200 bg-white shadow-xs lg:col-span-7">
-            <CardHeader className="border-b border-zinc-100 pb-4">
-              <CardTitle className="text-base font-semibold text-zinc-900">
-                MongoDB Tasks
-              </CardTitle>
-              <CardDescription className="text-xs text-zinc-500">
-                Toggle completion or edit/inspect any task
-              </CardDescription>
-            </CardHeader>
+        <div className="grid gap-8 lg:grid-cols-12">
+          <section className="rounded-md border border-[#e4ddd3] bg-white lg:col-span-7">
+            <div className="border-b border-[#e4ddd3] px-5 py-4">
+              <h2 className="text-sm font-semibold text-[#1c1917]">Tasks</h2>
+              <p className="mt-0.5 text-xs text-[#78716c]">
+                Click a task to toggle completion or use actions on the right.
+              </p>
+            </div>
 
-            <CardContent>
+            <div className="px-5 py-2">
               {loading ? (
-                <div className="space-y-3" aria-label="Loading tasks">
+                <div className="space-y-3 py-3" aria-label="Loading tasks">
                   {[1, 2, 3].map((item) => (
                     <div
                       key={item}
-                      className="h-12 animate-pulse rounded-lg bg-zinc-100"
+                      className="h-11 animate-pulse rounded bg-[#f3efe9]"
                     />
                   ))}
                 </div>
               ) : tasks.length === 0 ? (
-                <p className="py-6 text-center text-sm text-zinc-500">
+                <p className="py-8 text-center text-sm text-[#78716c]">
                   No tasks in MongoDB yet.
                 </p>
               ) : (
-                <ul className="divide-y divide-zinc-100">
+                <ul className="divide-y divide-[#e4ddd3]">
                   {tasks.map((task) => {
                     const taskId = task.id || task._id;
                     return (
                       <li
                         key={taskId}
-                        className="flex items-center justify-between gap-3 py-3"
+                        className="flex flex-wrap items-center justify-between gap-3 py-3"
                       >
                         <button
                           type="button"
                           disabled={busyId === taskId}
                           onClick={() => handleToggleTask(task)}
-                          className="flex min-w-0 flex-1 items-center gap-2.5 text-left disabled:opacity-60"
+                          className="flex min-w-0 flex-1 items-start gap-2.5 text-left disabled:opacity-60"
                         >
-                          {task.completed ? (
-                            <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-                          ) : (
-                            <Circle className="size-4 shrink-0 text-zinc-400" />
-                          )}
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              'mt-1 size-3.5 shrink-0 rounded-sm border',
+                              task.completed
+                                ? 'border-[#15803d] bg-[#15803d]'
+                                : 'border-[#a8a29e] bg-white'
+                            )}
+                          />
                           <div className="min-w-0">
                             <p
                               className={cn(
                                 'truncate text-sm',
                                 task.completed
-                                  ? 'text-zinc-400 line-through'
-                                  : 'font-medium text-zinc-900'
+                                  ? 'text-[#a8a29e] line-through'
+                                  : 'font-medium text-[#1c1917]'
                               )}
                             >
                               {task.title}
                             </p>
-                            <p className="text-xs text-zinc-500">
+                            <p className="text-xs text-[#78716c]">
                               {task.assignedEmployee} &bull; Due {task.dueDate}
                             </p>
                           </div>
                         </button>
 
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-1.5">
                           {task.reportFile ? (
                             <a
                               href={task.reportFile.url}
                               target="_blank"
                               rel="noreferrer"
                               aria-label={`View report for ${task.title}`}
-                              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
+                              className="rounded border border-[#d6cec2] bg-[#faf8f5] px-2 py-0.5 text-[11px] font-medium text-[#1c1917] hover:bg-[#f3efe9]"
                             >
-                              <FileText className="size-3 text-emerald-600" aria-hidden="true" />
                               Report
                             </a>
                           ) : task.completed ? (
@@ -334,9 +302,8 @@ export default function DashboardPage() {
                               type="button"
                               onClick={() => setDetailsTask(task)}
                               aria-label={`Upload report for ${task.title}`}
-                              className="inline-flex items-center gap-1 rounded-md border border-dashed border-zinc-300 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700 hover:border-zinc-500 hover:bg-zinc-50"
+                              className="rounded border border-dashed border-[#d6cec2] bg-white px-2 py-0.5 text-[11px] font-medium text-[#57534e] hover:border-[#9a3412] hover:text-[#1c1917]"
                             >
-                              <FileText className="size-3 text-zinc-500" aria-hidden="true" />
                               Upload Report
                             </button>
                           ) : null}
@@ -347,26 +314,26 @@ export default function DashboardPage() {
                             type="button"
                             onClick={() => setDetailsTask(task)}
                             aria-label={`Details for ${task.title}`}
-                            className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+                            className="rounded px-1.5 py-0.5 text-xs font-medium text-[#57534e] hover:bg-[#f3efe9] hover:text-[#1c1917]"
                           >
-                            <Eye className="size-3.5" />
+                            View
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingTask(task)}
                             aria-label={`Edit ${task.title}`}
-                            className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900"
+                            className="rounded px-1.5 py-0.5 text-xs font-medium text-[#57534e] hover:bg-[#f3efe9] hover:text-[#1c1917]"
                           >
-                            <Pencil className="size-3.5" />
+                            Edit
                           </button>
                           <button
                             type="button"
                             disabled={busyId === taskId}
                             onClick={() => handleDeleteTask(taskId)}
                             aria-label={`Delete ${task.title}`}
-                            className="rounded-md p-1 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                            className="rounded px-1.5 py-0.5 text-xs font-medium text-[#78716c] hover:bg-[#fef2f2] hover:text-[#991b1b] disabled:opacity-50"
                           >
-                            <Trash2 className="size-3.5" />
+                            Delete
                           </button>
                         </div>
                       </li>
@@ -374,61 +341,50 @@ export default function DashboardPage() {
                   })}
                 </ul>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card className="border-zinc-200 bg-white shadow-xs lg:col-span-5">
-            <CardHeader className="border-b border-zinc-100 pb-4">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold text-zinc-900">
-                <Users className="size-4 text-zinc-700" aria-hidden="true" />
-                Team Members
-              </CardTitle>
-              <CardDescription className="text-xs text-zinc-500">
+          <section className="rounded-md border border-[#e4ddd3] bg-white lg:col-span-5">
+            <div className="border-b border-[#e4ddd3] px-5 py-4">
+              <h2 className="text-sm font-semibold text-[#1c1917]">Team Members</h2>
+              <p className="mt-0.5 text-xs text-[#78716c]">
                 Registered users in MongoDB
-              </CardDescription>
-            </CardHeader>
+              </p>
+            </div>
 
-            <CardContent>
+            <div className="px-5 py-2">
               {loading ? (
-                <div className="space-y-3" aria-label="Loading team members">
+                <div className="space-y-3 py-3" aria-label="Loading team members">
                   {[1, 2, 3].map((item) => (
                     <div
                       key={item}
-                      className="h-12 animate-pulse rounded-lg bg-zinc-100"
+                      className="h-11 animate-pulse rounded bg-[#f3efe9]"
                     />
                   ))}
                 </div>
               ) : users.length === 0 ? (
-                <p className="py-6 text-center text-sm text-zinc-500">
+                <p className="py-8 text-center text-sm text-[#78716c]">
                   No users found.
                 </p>
               ) : (
-                <ul className="divide-y divide-zinc-100">
+                <ul className="divide-y divide-[#e4ddd3]">
                   {users.map((user) => (
                     <li key={user.id} className="flex items-center gap-3 py-3">
-                      {user.profileImage?.secure_url ? (
-                        <img
-                          src={user.profileImage.secure_url}
-                          alt={user.fullName}
-                          className="size-8 rounded-full border border-zinc-200 object-cover"
-                        />
-                      ) : (
-                        <span className="flex size-8 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white">
-                          {user.fullName?.[0]?.toUpperCase() || 'U'}
-                        </span>
-                      )}
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded border border-[#d6cec2] bg-[#f5f1eb] text-xs font-semibold text-[#1c1917]">
+                        {user.fullName?.[0]?.toUpperCase() || 'U'}
+                      </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-zinc-900">
+                        <p className="truncate text-sm font-medium text-[#1c1917]">
                           {user.fullName}
                         </p>
-                        <p className="truncate text-xs text-zinc-500">{user.email}</p>
+                        <p className="truncate text-xs text-[#78716c]">{user.email}</p>
                       </div>
                     </li>
                   ))}
                 </ul>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -444,7 +400,7 @@ export default function DashboardPage() {
           role="dialog"
           aria-modal="true"
           aria-label="Edit task"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1917]/40 p-4"
         >
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto">
             <CreateTaskForm

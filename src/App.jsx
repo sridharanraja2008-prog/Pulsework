@@ -14,21 +14,25 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="flex min-h-svh flex-col bg-zinc-50 text-zinc-900">
+        <div className="flex min-h-svh flex-col bg-[#faf8f5] text-[#1c1917]">
           <SystemBanner appName="PulseWorks-AI" />
-          <Navbar />
-          <div className="flex-1">
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/tasks" element={<TasksPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+          <div className="flex flex-1 flex-col md:flex-row">
+            <Navbar />
+            <div className="flex flex-1 flex-col">
+              <div className="flex-1">
+                <Routes>
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/tasks" element={<TasksPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </div>
+              <Footer />
+            </div>
           </div>
-          <Footer />
         </div>
       </AuthProvider>
     </BrowserRouter>

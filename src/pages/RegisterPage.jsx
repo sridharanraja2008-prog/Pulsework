@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle } from 'lucide-react';
-import AppLogo from '@/components/AppLogo';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
@@ -57,125 +47,115 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-[calc(100svh-140px)] items-center justify-center bg-zinc-50 px-4 py-12 text-zinc-900">
-      <Card className="w-full max-w-md border-zinc-200 bg-white shadow-sm">
-        <CardHeader className="space-y-3">
-          <div className="flex items-center gap-2.5">
-            <AppLogo className="size-9" />
-            <span className="text-base font-semibold text-zinc-900">PulseWorks-AI</span>
+    <main className="mx-auto flex min-h-[calc(100svh-140px)] max-w-md items-center px-4 py-12">
+      <div className="w-full rounded-md border border-[#e4ddd3] bg-white p-6 sm:p-8">
+        <div className="border-b border-[#e4ddd3] pb-4">
+          <h1 className="text-xl font-bold text-[#1c1917]">Create account</h1>
+          <p className="mt-1 text-xs text-[#6b655e]">
+            Fill in your details to get started.
+          </p>
+        </div>
+
+        <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+          <div className="space-y-1.5">
+            <Label htmlFor="register-full-name" className="text-xs font-medium text-[#44403c]">
+              Full Name
+            </Label>
+            <Input
+              id="register-full-name"
+              name="fullName"
+              type="text"
+              autoComplete="name"
+              placeholder="Alex Rivera"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+              className="h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
+            />
           </div>
-          <div>
-            <CardTitle className="text-2xl font-bold text-zinc-900">
-              Create account
-            </CardTitle>
-            <CardDescription className="mt-1 text-zinc-500">
-              Fill in your details to get started.
-            </CardDescription>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="register-email" className="text-xs font-medium text-[#44403c]">
+              Email
+            </Label>
+            <Input
+              id="register-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="alex@pulseworks.ai"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
+            />
           </div>
-        </CardHeader>
 
-        <CardContent>
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-1.5">
-              <Label htmlFor="register-full-name" className="text-zinc-700">
-                Full Name
-              </Label>
-              <Input
-                id="register-full-name"
-                name="fullName"
-                type="text"
-                autoComplete="name"
-                placeholder="Alex Rivera"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-                className="h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
-              />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="register-password" className="text-xs font-medium text-[#44403c]">
+              Password
+            </Label>
+            <Input
+              id="register-password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Minimum 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
+            />
+          </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="register-email" className="text-zinc-700">
-                Email
-              </Label>
-              <Input
-                id="register-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="alex@pulseworks.ai"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="register-password" className="text-zinc-700">
-                Password
-              </Label>
-              <Input
-                id="register-password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Minimum 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="register-confirm-password" className="text-zinc-700">
-                Confirm Password
-              </Label>
-              <Input
-                id="register-confirm-password"
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                className="h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="h-10 w-full bg-zinc-900 text-sm font-semibold text-white hover:bg-zinc-800"
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="register-confirm-password"
+              className="text-xs font-medium text-[#44403c]"
             >
-              {submitting ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </form>
+              Confirm Password
+            </Label>
+            <Input
+              id="register-confirm-password"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Re-enter password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              className="h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
+            />
+          </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="mt-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
-            >
-              <AlertCircle className="size-4 shrink-0 text-rose-600" />
-              <span>{error}</span>
-            </div>
-          )}
-        </CardContent>
+          <Button
+            type="submit"
+            disabled={submitting}
+            className="h-10 w-full bg-[#9a3412] text-sm font-semibold text-[#faf8f5] hover:bg-[#7c2d12]"
+          >
+            {submitting ? 'Creating account...' : 'Create Account'}
+          </Button>
+        </form>
 
-        <CardFooter className="justify-center border-t border-zinc-100 pt-4 text-sm text-zinc-600">
-          <span>
-            Already have an account?{' '}
-            <Link
-              to="/login"
-              className="font-semibold text-zinc-900 underline-offset-4 hover:underline"
-            >
-              Login here
-            </Link>
-          </span>
-        </CardFooter>
-      </Card>
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-xs font-medium text-[#991b1b]"
+          >
+            {error}
+          </p>
+        )}
+
+        <p className="mt-6 border-t border-[#e4ddd3] pt-4 text-center text-xs text-[#6b655e]">
+          Already have an account?{' '}
+          <Link
+            to="/login"
+            className="font-semibold text-[#9a3412] underline-offset-4 hover:underline"
+          >
+            Login here
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }

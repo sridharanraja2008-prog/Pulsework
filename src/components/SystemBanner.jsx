@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Clock, Database, Wrench } from 'lucide-react';
 import { fetchHealth } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -7,28 +6,22 @@ const STATUS_CONFIG = {
   operational: {
     label: 'Operational',
     message: 'All systems normal',
-    wrapper: 'border-emerald-200 bg-emerald-50/80 text-emerald-950',
-    pill: 'bg-emerald-700 text-white',
-    icon: CheckCircle2,
+    dot: 'bg-[#15803d]',
   },
   degraded: {
     label: 'Degraded',
     message: 'Elevated latency detected',
-    wrapper: 'border-amber-200 bg-amber-50/80 text-amber-950',
-    pill: 'bg-amber-700 text-white',
-    icon: AlertTriangle,
+    dot: 'bg-[#b45309]',
   },
   maintenance: {
     label: 'Maintenance',
     message: 'Scheduled maintenance active',
-    wrapper: 'border-zinc-300 bg-zinc-100 text-zinc-900',
-    pill: 'bg-zinc-900 text-white',
-    icon: Wrench,
+    dot: 'bg-[#57534e]',
   },
 };
 
 /**
- * Compact dynamic System Banner showing app name, environment, MongoDB status, and live time.
+ * Minimal text-only status bar showing environment, DB connection, and live time.
  */
 export default function SystemBanner({
   appName = 'PulseWorks-AI',
@@ -62,7 +55,6 @@ export default function SystemBanner({
   }, []);
 
   const current = STATUS_CONFIG[systemStatus] || STATUS_CONFIG.operational;
-  const StatusIcon = current.icon;
 
   const formattedTime = new Intl.DateTimeFormat(undefined, {
     month: 'short',
@@ -75,42 +67,28 @@ export default function SystemBanner({
     <div
       role="status"
       aria-live="polite"
-      className={cn('border-b px-4 py-2 text-xs sm:px-6', current.wrapper)}
+      className="border-b border-[#e4ddd3] bg-[#f5f1eb] px-4 py-1.5 text-xs text-[#57534e] sm:px-6"
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium',
-              current.pill
-            )}
-          >
-            <StatusIcon className="size-3" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#1c1917]">
+            <span className={cn('size-2 rounded-full', current.dot)} aria-hidden="true" />
             {current.label}
           </span>
-          <span className="font-medium">
+          <span className="text-[#a8a29e]">|</span>
+          <span>
             {appName} ({environment})
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-zinc-300/80 bg-white/80 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
-            <Database className="size-3" aria-hidden="true" />
-            DB: {dbState}
-          </span>
-          <span className="text-zinc-600">
-            &mdash;{' '}
-            {systemStatus === 'operational' && current.message}
-            {systemStatus === 'degraded' && current.message}
-            {systemStatus === 'maintenance' && current.message}
-          </span>
+          <span className="text-[#a8a29e]">|</span>
+          <span>DB: {dbState}</span>
+          <span className="hidden text-[#78716c] sm:inline">&mdash; {current.message}</span>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-600">
-            <Clock className="size-3" aria-hidden="true" />
-            {formattedTime}
-          </span>
+          <span className="font-mono text-[11px] text-[#78716c]">{formattedTime}</span>
 
           <div
-            className="inline-flex rounded-full border border-zinc-200 bg-white/80 p-0.5"
+            className="inline-flex rounded border border-[#e4ddd3] bg-[#faf8f5] p-0.5"
             aria-label="System status switcher"
           >
             {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
@@ -119,10 +97,10 @@ export default function SystemBanner({
                 type="button"
                 onClick={() => setSystemStatus(key)}
                 className={cn(
-                  'rounded-full px-2 py-0.5 text-[11px] font-medium transition',
+                  'rounded px-2 py-0.5 text-[11px] font-medium transition-colors',
                   systemStatus === key
-                    ? 'bg-zinc-900 text-white'
-                    : 'text-zinc-600 hover:text-zinc-900'
+                    ? 'bg-[#1c1917] text-[#faf8f5]'
+                    : 'text-[#6b655e] hover:text-[#1c1917]'
                 )}
               >
                 {cfg.label}

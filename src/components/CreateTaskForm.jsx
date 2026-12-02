@@ -1,20 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  AlertCircle,
-  CheckCircle2,
-  FileText,
-  FileUp,
-  X,
-} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -42,14 +29,13 @@ const EMPTY_VALUES = {
 };
 
 const selectClassName =
-  'flex h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-zinc-900 focus-visible:ring-3 focus-visible:ring-zinc-900/15 aria-invalid:border-destructive aria-invalid:ring-destructive/20';
+  'flex h-10 w-full rounded-md border border-[#d6cec2] bg-white px-3 py-2 text-sm text-[#1c1917] transition-[color,box-shadow] outline-none focus-visible:border-[#9a3412] focus-visible:ring-3 focus-visible:ring-[#9a3412]/15 aria-invalid:border-destructive aria-invalid:ring-destructive/20';
 
 function FieldError({ message }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-rose-600">
-      <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
-      <span>{message}</span>
+    <p role="alert" className="mt-1 text-xs font-medium text-[#991b1b]">
+      {message}
     </p>
   );
 }
@@ -159,13 +145,11 @@ export default function CreateTaskForm({
         if (selectedReportFile) {
           savedTask = await uploadTaskReport(savedTask.id || savedTask._id, selectedReportFile);
         }
-        console.log('Updated Task:', savedTask);
         clearSelectedReport();
         if (onTaskUpdated) {
           onTaskUpdated(savedTask);
         }
       } else {
-        console.log('Submitted Task:', data);
         savedTask = await createTask(data);
         if (selectedReportFile) {
           savedTask = await uploadTaskReport(savedTask.id || savedTask._id, selectedReportFile);
@@ -201,28 +185,27 @@ export default function CreateTaskForm({
   };
 
   return (
-    <Card className="border-zinc-200 bg-white shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between border-b border-zinc-100 pb-4">
-        <CardTitle className="text-lg font-semibold text-zinc-900">
+    <div className="rounded-md border border-[#e4ddd3] bg-white">
+      <div className="flex items-center justify-between border-b border-[#e4ddd3] px-5 py-4">
+        <h2 className="text-base font-semibold text-[#1c1917]">
           {isEditing ? 'Edit Task' : 'Create New Task'}
-        </CardTitle>
+        </h2>
         {isEditing && onCancelEdit && (
           <button
             type="button"
             onClick={onCancelEdit}
             aria-label="Cancel editing"
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+            className="rounded px-2 py-1 text-xs font-medium text-[#57534e] hover:bg-[#f3efe9] hover:text-[#1c1917]"
           >
-            <X className="size-3.5" aria-hidden="true" />
             Cancel
           </button>
         )}
-      </CardHeader>
+      </div>
 
-      <CardContent>
+      <div className="p-5">
         <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <Label htmlFor="task-title" className="text-zinc-700">
+            <Label htmlFor="task-title" className="text-xs font-medium text-[#44403c]">
               Task Title
             </Label>
             <Input
@@ -230,21 +213,21 @@ export default function CreateTaskForm({
               type="text"
               placeholder="e.g., Implement OAuth token refresh"
               aria-invalid={Boolean(errors.title)}
-              className="mt-1.5 h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
+              className="mt-1.5 h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
               {...register('title')}
             />
             <FieldError message={errors.title?.message} />
           </div>
 
           <div>
-            <Label htmlFor="task-description" className="text-zinc-700">
+            <Label htmlFor="task-description" className="text-xs font-medium text-[#44403c]">
               Description
             </Label>
             <Textarea
               id="task-description"
               placeholder="Brief task description..."
               aria-invalid={Boolean(errors.description)}
-              className="mt-1.5 min-h-20 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
+              className="mt-1.5 min-h-20 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
               {...register('description')}
             />
             <FieldError message={errors.description?.message} />
@@ -252,7 +235,7 @@ export default function CreateTaskForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="task-employee" className="text-zinc-700">
+              <Label htmlFor="task-employee" className="text-xs font-medium text-[#44403c]">
                 Assigned Employee
               </Label>
               <select
@@ -272,7 +255,7 @@ export default function CreateTaskForm({
             </div>
 
             <div>
-              <Label htmlFor="task-priority" className="text-zinc-700">
+              <Label htmlFor="task-priority" className="text-xs font-medium text-[#44403c]">
                 Priority
               </Label>
               <select
@@ -292,21 +275,21 @@ export default function CreateTaskForm({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="task-due-date" className="text-zinc-700">
+              <Label htmlFor="task-due-date" className="text-xs font-medium text-[#44403c]">
                 Due Date
               </Label>
               <Input
                 id="task-due-date"
                 type="date"
                 aria-invalid={Boolean(errors.dueDate)}
-                className="mt-1.5 h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
+                className="mt-1.5 h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
                 {...register('dueDate')}
               />
               <FieldError message={errors.dueDate?.message} />
             </div>
 
             <div>
-              <Label htmlFor="task-status" className="text-zinc-700">
+              <Label htmlFor="task-status" className="text-xs font-medium text-[#44403c]">
                 Task Status
               </Label>
               <select
@@ -325,34 +308,33 @@ export default function CreateTaskForm({
           </div>
 
           <div>
-            <Label htmlFor="task-report-file" className="text-zinc-700">
-              Task Report <span className="font-normal text-zinc-500">(Optional &bull; PDF, JPG, PNG, max 10 MB)</span>
+            <Label htmlFor="task-report-file" className="text-xs font-medium text-[#44403c]">
+              Task Report{' '}
+              <span className="font-normal text-[#78716c]">
+                (Optional &bull; PDF, JPG, PNG, max 10 MB)
+              </span>
             </Label>
 
             {isEditing && editingTask?.reportFile && !selectedReportFile && (
-              <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-700">
-                <FileText className="size-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
-                <span className="truncate">
-                  Current report:{' '}
-                  <a
-                    href={editingTask.reportFile.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-zinc-900 underline"
-                  >
-                    {editingTask.reportFile.originalName}
-                  </a>{' '}
-                  ({formatReportSize(editingTask.reportFile.size)})
-                </span>
+              <div className="mt-1.5 rounded border border-[#e4ddd3] bg-[#faf8f5] px-3 py-2 text-xs text-[#44403c]">
+                Current report:{' '}
+                <a
+                  href={editingTask.reportFile.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-[#9a3412] underline"
+                >
+                  {editingTask.reportFile.originalName}
+                </a>{' '}
+                ({formatReportSize(editingTask.reportFile.size)})
               </div>
             )}
 
             <div className="mt-1.5 flex items-center gap-2">
               <label
                 htmlFor="task-report-file"
-                className="flex h-10 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-3 text-xs text-zinc-700 hover:border-zinc-500 hover:bg-zinc-100"
+                className="flex h-10 flex-1 cursor-pointer items-center rounded-md border border-dashed border-[#d6cec2] bg-[#faf8f5] px-3 text-xs text-[#57534e] hover:border-[#9a3412] hover:bg-[#f3efe9]"
               >
-                <FileUp className="size-4 shrink-0 text-zinc-600" aria-hidden="true" />
                 <span className="truncate">
                   {selectedReportFile
                     ? `${selectedReportFile.name} (${formatReportSize(selectedReportFile.size)})`
@@ -376,7 +358,7 @@ export default function CreateTaskForm({
                   variant="outline"
                   size="sm"
                   onClick={clearSelectedReport}
-                  className="h-10 border-zinc-300 text-xs text-zinc-700"
+                  className="h-10 border-[#d6cec2] bg-white text-xs text-[#44403c]"
                 >
                   Clear
                 </Button>
@@ -385,11 +367,11 @@ export default function CreateTaskForm({
             <FieldError message={reportError} />
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 pt-1">
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 flex-1 bg-zinc-900 text-sm font-semibold text-white hover:bg-zinc-800"
+              className="h-10 flex-1 bg-[#9a3412] text-sm font-semibold text-[#faf8f5] hover:bg-[#7c2d12]"
             >
               {isSubmitting
                 ? isEditing
@@ -404,7 +386,7 @@ export default function CreateTaskForm({
                 type="button"
                 variant="outline"
                 onClick={onCancelEdit}
-                className="h-10 border-zinc-300 text-zinc-700"
+                className="h-10 border-[#d6cec2] bg-white text-[#44403c] hover:bg-[#f3efe9]"
               >
                 Cancel
               </Button>
@@ -413,27 +395,23 @@ export default function CreateTaskForm({
         </form>
 
         {submitError && (
-          <div
+          <p
             role="alert"
-            className="mt-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+            className="mt-4 rounded border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-xs font-medium text-[#991b1b]"
           >
-            <AlertCircle className="size-4 shrink-0 text-rose-600" />
-            <span>{submitError}</span>
-          </div>
+            {submitError}
+          </p>
         )}
 
         {lastSubmitted && !submitError && !isEditing && (
-          <div
+          <p
             role="status"
-            className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"
+            className="mt-4 rounded border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-2 text-xs font-medium text-[#166534]"
           >
-            <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
-            <span>
-              Saved &ldquo;{lastSubmitted.title}&rdquo; ({lastSubmitted.assignedEmployee}) to MongoDB.
-            </span>
-          </div>
+            Saved &ldquo;{lastSubmitted.title}&rdquo; ({lastSubmitted.assignedEmployee}) to MongoDB.
+          </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

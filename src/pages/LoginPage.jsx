@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle } from 'lucide-react';
-import AppLogo from '@/components/AppLogo';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
@@ -57,107 +47,96 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-[calc(100svh-140px)] items-center justify-center bg-zinc-50 px-4 py-12 text-zinc-900">
-      <Card className="w-full max-w-md border-zinc-200 bg-white shadow-sm">
-        <CardHeader className="space-y-3">
-          <div className="flex items-center gap-2.5">
-            <AppLogo className="size-9" />
-            <span className="text-base font-semibold text-zinc-900">PulseWorks-AI</span>
-          </div>
-          <div>
-            <CardTitle className="text-2xl font-bold text-zinc-900">Sign in</CardTitle>
-            <CardDescription className="mt-1 text-zinc-500">
-              Enter your email and password to continue.
-            </CardDescription>
-          </div>
-        </CardHeader>
+    <main className="mx-auto flex min-h-[calc(100svh-140px)] max-w-md items-center px-4 py-12">
+      <div className="w-full rounded-md border border-[#e4ddd3] bg-white p-6 sm:p-8">
+        <div className="border-b border-[#e4ddd3] pb-4">
+          <h1 className="text-xl font-bold text-[#1c1917]">Sign in</h1>
+          <p className="mt-1 text-xs text-[#6b655e]">
+            Enter your email and password to continue.
+          </p>
+        </div>
 
-        <CardContent>
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-1.5">
-              <Label htmlFor="login-email" className="text-zinc-700">
-                Email
+        <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+          <div className="space-y-1.5">
+            <Label htmlFor="login-email" className="text-xs font-medium text-[#44403c]">
+              Email
+            </Label>
+            <Input
+              id="login-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="alex@pulseworks.ai"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="login-password" className="text-xs font-medium text-[#44403c]">
+                Password
               </Label>
-              <Input
-                id="login-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="alex@pulseworks.ai"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
-              />
+              <a
+                href="#forgot-password"
+                onClick={handleForgotPassword}
+                className="text-xs font-medium text-[#6b655e] hover:text-[#1c1917] hover:underline"
+              >
+                Forgot Password?
+              </a>
             </div>
+            <Input
+              id="login-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
+            />
+          </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="login-password" className="text-zinc-700">
-                  Password
-                </Label>
-                <a
-                  href="#forgot-password"
-                  onClick={handleForgotPassword}
-                  className="text-xs font-medium text-zinc-600 hover:text-zinc-900 hover:underline"
-                >
-                  Forgot Password?
-                </a>
-              </div>
-              <Input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="h-10 border-zinc-300 focus-visible:border-zinc-900 focus-visible:ring-zinc-900/15"
-              />
-            </div>
+          <Button
+            type="submit"
+            disabled={submitting}
+            className="h-10 w-full bg-[#9a3412] text-sm font-semibold text-[#faf8f5] hover:bg-[#7c2d12]"
+          >
+            {submitting ? 'Signing in...' : 'Login'}
+          </Button>
+        </form>
 
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="h-10 w-full bg-zinc-900 text-sm font-semibold text-white hover:bg-zinc-800"
-            >
-              {submitting ? 'Signing in...' : 'Login'}
-            </Button>
-          </form>
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-xs font-medium text-[#991b1b]"
+          >
+            {error}
+          </p>
+        )}
 
-          {error && (
-            <div
-              role="alert"
-              className="mt-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
-            >
-              <AlertCircle className="size-4 shrink-0 text-rose-600" />
-              <span>{error}</span>
-            </div>
-          )}
+        {forgotNotice && (
+          <p
+            role="status"
+            className="mt-4 rounded border border-[#e4ddd3] bg-[#f5f1eb] px-3 py-2 text-xs font-medium text-[#1c1917]"
+          >
+            {forgotNotice}
+          </p>
+        )}
 
-          {forgotNotice && (
-            <p
-              role="status"
-              className="mt-4 rounded-lg border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs font-medium text-zinc-800"
-            >
-              {forgotNotice}
-            </p>
-          )}
-        </CardContent>
-
-        <CardFooter className="justify-center border-t border-zinc-100 pt-4 text-sm text-zinc-600">
-          <span>
-            New here?{' '}
-            <Link
-              to="/register"
-              className="font-semibold text-zinc-900 underline-offset-4 hover:underline"
-            >
-              Create an account
-            </Link>
-          </span>
-        </CardFooter>
-      </Card>
+        <p className="mt-6 border-t border-[#e4ddd3] pt-4 text-center text-xs text-[#6b655e]">
+          New here?{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-[#9a3412] underline-offset-4 hover:underline"
+          >
+            Create an account
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }

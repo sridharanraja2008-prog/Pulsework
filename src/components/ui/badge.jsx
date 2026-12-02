@@ -2,17 +2,17 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-colors',
+  'inline-flex items-center justify-center rounded border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors',
   {
     variants: {
       variant: {
         default: 'border-transparent bg-primary text-primary-foreground',
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
-        outline: 'border-zinc-300 text-zinc-700',
-        neutral: 'border-zinc-200 bg-zinc-100 text-zinc-800',
-        success: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-        warning: 'border-amber-200 bg-amber-50 text-amber-800',
-        destructive: 'border-rose-200 bg-rose-50 text-rose-700',
+        outline: 'border-[#d6cec2] bg-white text-[#57534e]',
+        neutral: 'border-[#e4ddd3] bg-[#f3efe9] text-[#44403c]',
+        success: 'border-[#bbf7d0] bg-[#f0fdf4] text-[#166534]',
+        warning: 'border-[#fde68a] bg-[#fffbeb] text-[#92400e]',
+        destructive: 'border-[#fecaca] bg-[#fef2f2] text-[#991b1b]',
       },
     },
     defaultVariants: {

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Eye, Pencil, Trash2 } from 'lucide-react';
 import CreateTaskForm from '@/components/CreateTaskForm';
 import FileUpload from '@/components/FileUpload';
 import TaskDetailsModal from '@/components/TaskDetailsModal';
@@ -109,11 +108,11 @@ export default function TasksPage() {
   };
 
   return (
-    <main className="min-h-[calc(100svh-140px)] bg-zinc-50 px-4 py-10 sm:px-6">
-      <div className="mx-auto max-w-xl space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Tasks</h1>
-          <p className="mt-1 text-sm text-zinc-600">
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+      <div className="space-y-8">
+        <div className="border-b border-[#e4ddd3] pb-5">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1c1917]">Tasks</h1>
+          <p className="mt-1 text-sm text-[#6b655e]">
             Create, edit, and manage tasks persisted in MongoDB.
           </p>
         </div>
@@ -128,78 +127,76 @@ export default function TasksPage() {
         />
 
         {loadError && (
-          <p role="alert" className="text-xs font-medium text-rose-600">
+          <p role="alert" className="text-xs font-medium text-[#991b1b]">
             {loadError}
           </p>
         )}
 
         {!loading && tasks.length > 0 && (
           <section className="space-y-3" aria-label="Saved tasks">
-            <h2 className="text-sm font-semibold text-zinc-700">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#78716c]">
               Saved Tasks ({tasks.length})
             </h2>
-            {tasks.map((task) => {
-              const taskId = task.id || task._id;
-              return (
-                <div
-                  key={taskId}
-                  className="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-semibold text-zinc-900">{task.title}</h3>
-                      <p className="mt-1 text-xs text-zinc-600">{task.description}</p>
+            <div className="divide-y divide-[#e4ddd3] rounded-md border border-[#e4ddd3] bg-white">
+              {tasks.map((task) => {
+                const taskId = task.id || task._id;
+                return (
+                  <div key={taskId} className="p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-semibold text-[#1c1917]">
+                          {task.title}
+                        </h3>
+                        <p className="mt-1 text-xs text-[#57534e]">{task.description}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Badge variant={PRIORITY_VARIANTS[task.priority] || 'secondary'}>
+                          {task.priority}
+                        </Badge>
+                        <Badge variant={STATUS_VARIANTS[task.status] || 'outline'}>
+                          {task.status}
+                        </Badge>
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <Badge variant={PRIORITY_VARIANTS[task.priority] || 'secondary'}>
-                        {task.priority}
-                      </Badge>
-                      <Badge variant={STATUS_VARIANTS[task.status] || 'outline'}>
-                        {task.status}
-                      </Badge>
-                    </div>
-                  </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-2.5">
-                    <p className="text-xs text-zinc-500">
-                      {task.assignedEmployee} &bull; Due {task.dueDate}
-                    </p>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setDetailsTask(task)}
-                        aria-label={`View details for ${task.title}`}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
-                      >
-                        <Eye className="size-3.5" aria-hidden="true" />
-                        Details
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(task)}
-                        aria-label={`Edit ${task.title}`}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
-                      >
-                        <Pencil className="size-3.5" aria-hidden="true" />
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === taskId}
-                        onClick={() => handleDeleteTask(taskId)}
-                        aria-label={`Delete ${task.title}`}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
-                      >
-                        <Trash2 className="size-3.5" aria-hidden="true" />
-                        Delete
-                      </button>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2">
+                      <p className="text-xs text-[#78716c]">
+                        {task.assignedEmployee} &bull; Due {task.dueDate}
+                      </p>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setDetailsTask(task)}
+                          aria-label={`View details for ${task.title}`}
+                          className="rounded px-2 py-1 text-xs font-medium text-[#57534e] hover:bg-[#f3efe9] hover:text-[#1c1917]"
+                        >
+                          Details
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(task)}
+                          aria-label={`Edit ${task.title}`}
+                          className="rounded px-2 py-1 text-xs font-medium text-[#57534e] hover:bg-[#f3efe9] hover:text-[#1c1917]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === taskId}
+                          onClick={() => handleDeleteTask(taskId)}
+                          aria-label={`Delete ${task.title}`}
+                          className="rounded px-2 py-1 text-xs font-medium text-[#78716c] hover:bg-[#fef2f2] hover:text-[#991b1b] disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  <FileUpload task={task} onTaskUpdated={handleReportUpdated} compact />
-                </div>
-              );
-            })}
+                    <FileUpload task={task} onTaskUpdated={handleReportUpdated} compact />
+                  </div>
+                );
+              })}
+            </div>
           </section>
         )}
       </div>
