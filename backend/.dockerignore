@@ -1,0 +1,8 @@
+node_modules
+ai/node_modules
+.env
+ai/.env
+*.log
+uploads/*
+!uploads/.gitkeep
+tests
