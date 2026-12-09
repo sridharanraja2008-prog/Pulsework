@@ -43,7 +43,7 @@ app.use(
   express.static(UPLOAD_DIRECTORY, { index: false, fallthrough: false })
 );
 
-app.get('/api/health', (_req, res) => {
+app.get(['/api/health', '/health'], (_req, res) => {
   res.status(200).json({
     status: 'ok',
     database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
@@ -52,16 +52,16 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/tasks', taskRoutes);
-app.use('/api/users', userRoutes);
+app.use(['/api/auth', '/auth'], authRoutes);
+app.use(['/api/tasks', '/tasks'], taskRoutes);
+app.use(['/api/users', '/users'], userRoutes);
 app.use('/api/uploads', uploadRoutes);
-app.use('/api/photos', photoRoutes);
-app.use('/api/ai', aiRoutes);
-app.use('/api/activities', activityRoutes);
-app.use('/api/notifications', notificationRoutes);
-app.use('/api/teams', teamRoutes);
-app.use('/api/projects', projectRoutes);
+app.use(['/api/photos', '/photos'], photoRoutes);
+app.use(['/api/ai', '/ai'], aiRoutes);
+app.use(['/api/activities', '/activities'], activityRoutes);
+app.use(['/api/notifications', '/notifications'], notificationRoutes);
+app.use(['/api/teams', '/teams'], teamRoutes);
+app.use(['/api/projects', '/projects'], projectRoutes);
 
 app.use((req, res, next) => {
   res.status(404);
