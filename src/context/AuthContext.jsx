@@ -6,6 +6,7 @@ import {
   deleteProfileImage,
   fetchMe,
   loginUser,
+  logoutUser,
   registerUser,
   updateUserProfile,
   uploadProfileImage,
@@ -78,6 +79,18 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handleUnauthorized = () => {
+      clearAuthStorage();
+      setUser(null);
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    return () => {
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+    };
+  }, []);
+
   const login = async (credentials) => {
     const data = await loginUser(credentials);
     persistAuth(data.user, data.token);
@@ -114,6 +127,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    logoutUser().catch(() => {});
     clearAuthStorage();
     setUser(null);
   };

@@ -4,6 +4,9 @@ import FileUpload from '@/components/FileUpload';
 import TaskDetailsModal from '@/components/TaskDetailsModal';
 import { Badge } from '@/components/ui/badge';
 import { deleteTask, extractApiError, fetchTasks, fetchUsers } from '@/lib/api';
+import { useAuth } from '@/hooks/useAuth';
+import { useSocket } from '@/hooks/useSocket';
+import { canEditTask, hasPermission } from '@/lib/rbac';
 import { EMPLOYEES } from '@/lib/taskSchema';
 
 const PRIORITY_VARIANTS = {
@@ -19,6 +22,9 @@ const STATUS_VARIANTS = {
 };
 
 export default function TasksPage() {
+  const { user } = useAuth();
+  const { socket } = useSocket();
+  const canCreateTask = hasPermission(user, 'tasks:create');
   const [tasks, setTasks] = useState([]);
   const [employees, setEmployees] = useState(EMPLOYEES);
   const [loading, setLoading] = useState(true);
@@ -52,6 +58,44 @@ export default function TasksPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+
+    const handleTaskCreated = (task) => {
+      const taskId = task?.id || task?._id;
+      if (!taskId) return;
+      setTasks((prev) =>
+        prev.some((t) => (t.id || t._id) === taskId) ? prev : [task, ...prev]
+      );
+    };
+
+    const handleTaskUpdated = (task) => {
+      const taskId = task?.id || task?._id;
+      if (!taskId) return;
+      setTasks((prev) =>
+        prev.map((t) => ((t.id || t._id) === taskId ? task : t))
+      );
+      setDetailsTask((prev) =>
+        prev && (prev.id || prev._id) === taskId ? task : prev
+      );
+    };
+
+    const handleTaskDeleted = ({ id }) => {
+      if (!id) return;
+      setTasks((prev) => prev.filter((t) => (t.id || t._id) !== id));
+    };
+
+    socket.on('task:created', handleTaskCreated);
+    socket.on('task:updated', handleTaskUpdated);
+    socket.on('task:deleted', handleTaskDeleted);
+
+    return () => {
+      socket.off('task:created', handleTaskCreated);
+      socket.off('task:updated', handleTaskUpdated);
+      socket.off('task:deleted', handleTaskDeleted);
+    };
+  }, [socket]);
 
   const handleTaskCreated = (savedTask) => {
     setTasks((prev) => [savedTask, ...prev]);
@@ -117,14 +161,20 @@ export default function TasksPage() {
           </p>
         </div>
 
-        <CreateTaskForm
-          onTaskCreated={handleTaskCreated}
-          onTaskUpdated={handleTaskUpdated}
-          editingTask={editingTask}
-          onCancelEdit={() => setEditingTask(null)}
-          lastSubmitted={lastSubmitted}
-          employees={employees}
-        />
+        {(canCreateTask || editingTask) ? (
+          <CreateTaskForm
+            onTaskCreated={handleTaskCreated}
+            onTaskUpdated={handleTaskUpdated}
+            editingTask={editingTask}
+            onCancelEdit={() => setEditingTask(null)}
+            lastSubmitted={lastSubmitted}
+            employees={employees}
+          />
+        ) : (
+          <div className="rounded-md border border-[#e4ddd3] bg-white px-4 py-3 text-xs text-[#6b655e]">
+            Only admins can create or assign new tasks. You can edit the status and details of tasks assigned to you.
+          </div>
+        )}
 
         {loadError && (
           <p role="alert" className="text-xs font-medium text-[#991b1b]">
@@ -147,7 +197,9 @@ export default function TasksPage() {
                         <h3 className="text-sm font-semibold text-[#1c1917]">
                           {task.title}
                         </h3>
-                        <p className="mt-1 text-xs text-[#57534e]">{task.description}</p>
+                        {task.description && (
+                          <p className="mt-1 text-xs text-[#57534e]">{task.description}</p>
+                        )}
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <Badge variant={PRIORITY_VARIANTS[task.priority] || 'secondary'}>
@@ -161,7 +213,8 @@ export default function TasksPage() {
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2">
                       <p className="text-xs text-[#78716c]">
-                        {task.assignedEmployee} &bull; Due {task.dueDate}
+                        {task.assignedEmployee || 'Unassigned'}
+                        {task.dueDate ? ` • Due ${task.dueDate}` : ''}
                       </p>
                       <div className="flex items-center gap-1">
                         <button
@@ -172,23 +225,27 @@ export default function TasksPage() {
                         >
                           Details
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleStartEdit(task)}
-                          aria-label={`Edit ${task.title}`}
-                          className="rounded px-2 py-1 text-xs font-medium text-[#57534e] hover:bg-[#f3efe9] hover:text-[#1c1917]"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busyId === taskId}
-                          onClick={() => handleDeleteTask(taskId)}
-                          aria-label={`Delete ${task.title}`}
-                          className="rounded px-2 py-1 text-xs font-medium text-[#78716c] hover:bg-[#fef2f2] hover:text-[#991b1b] disabled:opacity-50"
-                        >
-                          Delete
-                        </button>
+                        {canEditTask(user, task) && (
+                          <button
+                            type="button"
+                            onClick={() => handleStartEdit(task)}
+                            aria-label={`Edit ${task.title}`}
+                            className="rounded px-2 py-1 text-xs font-medium text-[#57534e] hover:bg-[#f3efe9] hover:text-[#1c1917]"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {hasPermission(user, 'tasks:delete') && (
+                          <button
+                            type="button"
+                            disabled={busyId === taskId}
+                            onClick={() => handleDeleteTask(taskId)}
+                            aria-label={`Delete ${task.title}`}
+                            className="rounded px-2 py-1 text-xs font-medium text-[#78716c] hover:bg-[#fef2f2] hover:text-[#991b1b] disabled:opacity-50"
+                          >
+                            Delete
+                          </button>
+                        )}
                       </div>
                     </div>
 

@@ -1,8 +1,10 @@
 import './config/loadEnv.js';
+import http from 'node:http';
 import process, { env } from 'node:process';
 import app from './app.js';
 import { connectDB, disconnectDB } from './config/dbConfig.js';
 import { seedDatabase } from './data/seedData.js';
+import { initSocketServer } from './socket/socketServer.js';
 
 const port = Number(env.PORT) || 5000;
 
@@ -19,11 +21,15 @@ try {
     console.log(`Seeded ${seeded.tasks} tasks and ${seeded.users} team members`);
   }
 
-  const server = app.listen(port, () => {
-    console.log(`PulseWorks-AI API listening on http://localhost:${port}`);
+  const server = http.createServer(app);
+  const io = initSocketServer(server, app);
+
+  server.listen(port, () => {
+    console.log(`PulseWorks-AI API & Socket.IO listening on http://localhost:${port}`);
   });
 
   const shutdown = async () => {
+    io.close();
     server.close(async () => {
       await disconnectDB();
       process.exit(0);

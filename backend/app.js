@@ -9,6 +9,12 @@ import authRoutes from './routes/authRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
+import photoRoutes from './routes/photoRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
+import activityRoutes from './routes/activityRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import teamRoutes from './routes/teamRoutes.js';
+import projectRoutes from './routes/projectRoutes.js';
 
 const app = express();
 
@@ -16,7 +22,7 @@ app.use(helmetConfig);
 app.use(cors(corsConfig));
 app.use(express.json({ limit: '1mb' }));
 app.use(sanitizeInput);
-app.use('/uploads', express.static(UPLOAD_DIRECTORY, { index: false }));
+app.use('/uploads', express.static(UPLOAD_DIRECTORY, { index: false }));          
 app.use(
   '/api/uploads/files',
   express.static(UPLOAD_DIRECTORY, { index: false, fallthrough: false })
@@ -35,6 +41,12 @@ app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/uploads', uploadRoutes);
+app.use('/api/photos', photoRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/activities', activityRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/teams', teamRoutes);
+app.use('/api/projects', projectRoutes);
 
 app.use((req, res, next) => {
   res.status(404);

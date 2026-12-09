@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import AppLogo from '@/components/AppLogo';
+import NotificationBell from '@/components/NotificationBell';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
@@ -9,6 +10,8 @@ const NAV_ITEMS = [
   { label: 'Home', to: '/' },
   { label: 'Dashboard', to: '/dashboard' },
   { label: 'Tasks', to: '/tasks' },
+  { label: 'AI Assistant', to: '/ai' },
+  { label: 'Team & Roles', to: '/admin' },
 ];
 
 export default function Navbar() {
@@ -27,16 +30,13 @@ export default function Navbar() {
   return (
     <>
       {/* Desktop Left Sidebar */}
-      <aside className="hidden w-56 shrink-0 flex-col justify-between border-r border-[#e4ddd3] bg-[#f5f1eb] p-5 md:flex">
-        <div className="space-y-8">
+      <aside className="hidden w-52 shrink-0 flex-col justify-between border-r border-[#e4ddd3] bg-[#f5f1eb] p-5 md:flex">
+        <div className="space-y-6">
           <Link to="/" className="flex items-center gap-2.5">
             <AppLogo />
-            <div>
-              <span className="block text-sm font-semibold tracking-tight text-[#1c1917]">
-                PulseWorks-AI
-              </span>
-              <span className="block text-[11px] text-[#78716c]">Operations</span>
-            </div>
+            <span className="text-sm font-semibold tracking-tight text-[#1c1917]">
+              PulseWorks-AI
+            </span>
           </Link>
 
           <nav className="flex flex-col gap-1" aria-label="Main navigation">
@@ -62,7 +62,8 @@ export default function Navbar() {
 
         <div className="border-t border-[#e4ddd3] pt-4">
           {isAuthenticated ? (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
+              <NotificationBell />
               <NavLink
                 to="/profile"
                 className={({ isActive }) =>
@@ -77,7 +78,12 @@ export default function Navbar() {
                 <span className="flex size-6 shrink-0 items-center justify-center rounded bg-[#1c1917] text-xs font-semibold text-[#faf8f5]">
                   {userInitial}
                 </span>
-                <span className="truncate text-xs font-medium">{user.fullName}</span>
+                <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                  {user.fullName}
+                </span>
+                <span className="rounded bg-[#eae3d8] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#57534e]">
+                  {user.role || 'employee'}
+                </span>
               </NavLink>
               <Button
                 type="button"
@@ -156,7 +162,9 @@ export default function Navbar() {
             </nav>
 
             {isAuthenticated ? (
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#e4ddd3] pt-3">
+              <div className="mt-3 space-y-2 border-t border-[#e4ddd3] pt-3">
+                <NotificationBell align="right" />
+                <div className="grid grid-cols-2 gap-2">
                 <Link
                   to="/profile"
                   onClick={() => setMobileOpen(false)}
@@ -175,6 +183,7 @@ export default function Navbar() {
                 >
                   Logout
                 </Button>
+                </div>
               </div>
             ) : (
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#e4ddd3] pt-3">

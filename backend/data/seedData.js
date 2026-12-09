@@ -12,25 +12,25 @@ const DEFAULT_USERS = [
     fullName: 'Alex Rivera',
     email: 'alex@pulseworks.ai',
     password: 'Password123!',
-    role: 'member',
+    role: 'employee',
   },
   {
     fullName: 'Maya Chen',
     email: 'maya@pulseworks.ai',
     password: 'Password123!',
-    role: 'member',
+    role: 'employee',
   },
   {
     fullName: 'Jordan Lee',
     email: 'jordan@pulseworks.ai',
     password: 'Password123!',
-    role: 'member',
+    role: 'employee',
   },
   {
     fullName: 'Rahul Nair',
     email: 'rahul@pulseworks.ai',
     password: 'Password123!',
-    role: 'member',
+    role: 'employee',
   },
 ];
 

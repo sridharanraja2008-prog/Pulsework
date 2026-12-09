@@ -1,11 +1,23 @@
 import jwt from 'jsonwebtoken';
 import { env } from 'node:process';
 import cloudinaryDefault from '../config/cloudinaryConfig.js';
+import { ROLES } from '../config/rbacConfig.js';
+import { AUTH_COOKIE_NAME } from '../middleware/authMiddleware.js';
 import User from '../models/User.js';
 
-function signToken(userId) {
+function signToken(user) {
   const secret = env.JWT_SECRET || 'pulseworks-dev-secret-change-in-production';
-  return jwt.sign({ id: userId }, secret, { expiresIn: '7d' });
+  return jwt.sign({ id: user._id, role: user.role }, secret, { expiresIn: '7d' });
+}
+
+function setAuthCookie(res, token) {
+  res.cookie(AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
 }
 
 function sanitizeUser(user) {
@@ -14,6 +26,7 @@ function sanitizeUser(user) {
     fullName: user.fullName,
     email: user.email,
     role: user.role,
+    isActive: user.isActive !== false,
     profileImage: user.profileImage || { secure_url: '', public_id: '' },
     createdAt: user.createdAt,
   };
@@ -37,7 +50,7 @@ function uploadBufferToCloudinary(cloudinaryClient, buffer) {
 
 export async function register(req, res, next) {
   try {
-    const { fullName, email, password } = req.body ?? {};
+    const { fullName, email, password, role = 'employee' } = req.body ?? {};
     if (!fullName || !email || !password) {
       res.status(400);
       return next(new Error('Full name, email, and password are required.'));
@@ -50,16 +63,20 @@ export async function register(req, res, next) {
       return next(new Error('An account with this email already exists.'));
     }
 
+    const safeRole = ROLES.includes(role) ? role : 'employee';
     const user = await User.create({
       fullName: String(fullName).trim(),
       email: normalizedEmail,
       password,
-      role: 'member',
+      role: safeRole,
     });
+
+    const token = signToken(user);
+    setAuthCookie(res, token);
 
     return res.status(201).json({
       user: sanitizeUser(user),
-      token: signToken(user._id),
+      token,
     });
   } catch (err) {
     return next(err);
@@ -81,13 +98,31 @@ export async function login(req, res, next) {
       return next(new Error('Invalid email or password.'));
     }
 
+    if (user.isActive === false) {
+      res.status(403);
+      return next(new Error('Account is deactivated. Contact an administrator.'));
+    }
+
+    const token = signToken(user);
+    setAuthCookie(res, token);
+
     return res.status(200).json({
       user: sanitizeUser(user),
-      token: signToken(user._id),
+      token,
     });
   } catch (err) {
     return next(err);
   }
+}
+
+export async function logout(_req, res) {
+  res.clearCookie(AUTH_COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    path: '/',
+  });
+  return res.status(200).json({ message: 'Logged out successfully.' });
 }
 
 export async function getMe(req, res) {

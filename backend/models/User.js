@@ -26,8 +26,12 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['member', 'admin'],
-      default: 'member',
+      enum: ['employee', 'admin'],
+      default: 'employee',
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
     profileImage: {
       secure_url: { type: String, default: '' },

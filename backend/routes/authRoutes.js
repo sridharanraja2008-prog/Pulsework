@@ -4,6 +4,7 @@ import {
   getMe,
   getUsers,
   login,
+  logout,
   register,
   updateProfile,
   uploadProfileImage,
@@ -15,6 +16,7 @@ const authRouter = express.Router();
 
 authRouter.post('/register', register);
 authRouter.post('/login', login);
+authRouter.post('/logout', logout);
 authRouter.get('/me', protect, getMe);
 authRouter.put('/profile', protect, updateProfile);
 authRouter.post(
@@ -24,6 +26,6 @@ authRouter.post(
   uploadProfileImage
 );
 authRouter.delete('/profile/image', protect, deleteProfileImage);
-authRouter.get('/users', getUsers);
+authRouter.get('/users', protect, getUsers);
 
 export default authRouter;

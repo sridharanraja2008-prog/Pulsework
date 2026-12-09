@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
-import { extractApiError } from '@/lib/api';
+import { deletePhoto, extractApiError, fetchPhotos, uploadPhoto } from '@/lib/api';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -16,8 +16,6 @@ export default function ProfilePage() {
     user,
     isAuthenticated,
     updateProfile,
-    uploadAvatar,
-    removeAvatar,
     logout,
   } = useAuth();
   const navigate = useNavigate();
@@ -27,7 +25,21 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
   const [error, setError] = useState('');
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photos, setPhotos] = useState([]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    fetchPhotos()
+      .then((data) => {
+        if (active) setPhotos(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -52,7 +64,7 @@ export default function ProfilePage() {
     }
   };
 
-  const handleAvatarChange = async (e) => {
+  const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -70,28 +82,31 @@ export default function ProfilePage() {
       return;
     }
 
-    setUploadingAvatar(true);
+    setUploadingPhoto(true);
     try {
-      await uploadAvatar(file);
-      setSavedMessage('Profile file uploaded to Cloudinary.');
+      const data = await uploadPhoto(file);
+      if (data?.photo) {
+        setPhotos((prev) => [data.photo, ...prev]);
+      }
+      setSavedMessage('Uploaded');
     } catch (err) {
-      setError(extractApiError(err, 'Could not upload profile file.'));
+      setError(extractApiError(err, 'Could not upload photo.'));
     } finally {
-      setUploadingAvatar(false);
+      setUploadingPhoto(false);
     }
   };
 
-  const handleRemoveAvatar = async () => {
+  const handleRemovePhoto = async (photoId) => {
     setError('');
     setSavedMessage('');
-    setUploadingAvatar(true);
+    setUploadingPhoto(true);
     try {
-      await removeAvatar();
-      setSavedMessage('Profile file removed.');
+      await deletePhoto(photoId);
+      setPhotos((prev) => prev.filter((item) => item._id !== photoId));
     } catch (err) {
-      setError(extractApiError(err, 'Could not remove profile file.'));
+      setError(extractApiError(err, 'Could not remove photo.'));
     } finally {
-      setUploadingAvatar(false);
+      setUploadingPhoto(false);
     }
   };
 
@@ -101,14 +116,13 @@ export default function ProfilePage() {
   };
 
   const initial = user?.fullName?.[0]?.toUpperCase() || 'U';
-  const hasUploadedAvatar = Boolean(user?.profileImage?.secure_url);
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-10 sm:px-8">
+    <main className="mx-auto w-full max-w-xl px-6 py-10 sm:px-10">
       <div className="rounded-md border border-[#e4ddd3] bg-white">
         <div className="flex items-center justify-between gap-4 border-b border-[#e4ddd3] px-6 py-5">
           <div className="flex items-center gap-3.5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-md border border-[#d6cec2] bg-[#1c1917] text-base font-bold text-[#faf8f5]">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-md border border-[#d6cec2] bg-[#1c1917] text-base font-bold text-[#faf8f5]">
               {initial}
             </span>
             <div>
@@ -122,43 +136,58 @@ export default function ProfilePage() {
         </div>
 
         <div className="space-y-6 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#e4ddd3] bg-[#faf8f5] p-3">
-            <div>
-              <p className="text-xs font-medium text-[#1c1917]">Profile Attachment</p>
-              <p className="text-[11px] text-[#78716c]">
-                {hasUploadedAvatar
-                  ? 'File stored on Cloudinary (JPG, PNG, WEBP)'
-                  : 'Optional JPG, PNG, or WEBP up to 2 MB'}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
+          <div className="rounded border border-[#e4ddd3] bg-[#faf8f5] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#1c1917]">Upload Photo</p>
+                <p className="text-[11px] text-[#78716c]">
+                  Upload JPG, PNG, or WEBP up to 2 MB
+                </p>
+              </div>
               <label className="inline-flex cursor-pointer items-center rounded border border-[#d6cec2] bg-white px-3 py-1.5 text-xs font-medium text-[#1c1917] hover:bg-[#f3efe9]">
-                {uploadingAvatar
-                  ? 'Uploading...'
-                  : hasUploadedAvatar
-                    ? 'Replace'
-                    : 'Upload'}
+                {uploadingPhoto ? 'Uploading...' : 'Upload'}
                 <input
                   type="file"
                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                  disabled={uploadingAvatar}
-                  onChange={handleAvatarChange}
+                  disabled={uploadingPhoto}
+                  onChange={handlePhotoChange}
                   className="sr-only"
                 />
               </label>
-              {hasUploadedAvatar && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={uploadingAvatar}
-                  onClick={handleRemoveAvatar}
-                  className="h-7 border-[#fecaca] bg-white text-xs text-[#991b1b] hover:bg-[#fef2f2]"
-                >
-                  Remove
-                </Button>
-              )}
             </div>
+
+            {photos.length > 0 && (
+              <ul className="mt-3 divide-y divide-[#e4ddd3] border-t border-[#e4ddd3] pt-2">
+                {photos.map((photo) => (
+                  <li
+                    key={photo._id}
+                    className="flex items-center justify-between gap-2 py-1.5 text-xs"
+                  >
+                    <span className="truncate font-medium text-[#1c1917]">
+                      {photo.originalName || 'Photo'}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <a
+                        href={photo.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded border border-[#d6cec2] bg-white px-2 py-0.5 text-[11px] text-[#1c1917] hover:bg-[#f3efe9]"
+                      >
+                        View
+                      </a>
+                      <button
+                        type="button"
+                        disabled={uploadingPhoto}
+                        onClick={() => handleRemovePhoto(photo._id)}
+                        className="rounded px-2 py-0.5 text-[11px] text-[#991b1b] hover:bg-[#fef2f2] disabled:opacity-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

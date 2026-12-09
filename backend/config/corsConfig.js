@@ -13,6 +13,7 @@ const corsConfig = {
   origin: origins.length === 1 ? origins[0] : origins,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
 };
 
 export default corsConfig;

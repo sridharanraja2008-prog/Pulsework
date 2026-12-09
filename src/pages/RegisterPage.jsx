@@ -1,24 +1,28 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
 import { extractApiError } from '@/lib/api';
+import { ROLES } from '@/lib/rbac';
 
 export default function RegisterPage() {
   const { isAuthenticated, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || '/dashboard';
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [role, setRole] = useState('employee');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={redirectTo} replace />;
   }
 
   async function handleSubmit(event) {
@@ -37,8 +41,8 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      await register({ fullName, email, password });
-      navigate('/dashboard', { replace: true });
+      await register({ fullName, email, password, role });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(extractApiError(err, 'Registration failed.'));
     } finally {
@@ -126,6 +130,25 @@ export default function RegisterPage() {
               required
               className="h-10 border-[#d6cec2] bg-white focus-visible:border-[#9a3412] focus-visible:ring-[#9a3412]/15"
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="register-role" className="text-xs font-medium text-[#44403c]">
+              Role
+            </Label>
+            <select
+              id="register-role"
+              name="role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="flex h-10 w-full rounded-md border border-[#d6cec2] bg-white px-3 py-2 text-sm capitalize text-[#1c1917] transition-[color,box-shadow] outline-none focus-visible:border-[#9a3412] focus-visible:ring-3 focus-visible:ring-[#9a3412]/15"
+            >
+              {ROLES.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
           </div>
 
           <Button

@@ -1,6 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 import { deleteTaskReport, extractApiError, uploadTaskReport } from '@/lib/api';
+import { canEditTask } from '@/lib/rbac';
 import {
   ACCEPTED_REPORT_ACCEPT,
   formatReportSize,
@@ -8,6 +10,7 @@ import {
 } from '@/lib/reportFile';
 
 export default function FileUpload({ task, onTaskUpdated, compact = false }) {
+  const { user } = useAuth();
   const inputId = useId();
   const inputRef = useRef(null);
   const [busyAction, setBusyAction] = useState('');
@@ -16,8 +19,10 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
 
   if (!task) return null;
 
+  const canAttach = canEditTask(user, task);
   const taskId = task.id || task._id;
   const report = task.reportFile || null;
+  if (!report && !canAttach) return null;
   const isCompleted = task.status === 'Completed' || Boolean(task.completed);
   const isBusy = Boolean(busyAction);
 
@@ -116,27 +121,31 @@ export default function FileUpload({ task, onTaskUpdated, compact = false }) {
             >
               View
             </a>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isBusy}
-              onClick={triggerPicker}
-              className="h-6.5 border-[#d6cec2] bg-white px-2 text-[11px] font-medium text-[#44403c] hover:bg-[#f3efe9]"
-            >
-              {busyAction === 'upload' ? 'Uploading...' : 'Replace'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isBusy}
-              onClick={handleRemove}
-              aria-label={`Remove report for ${task.title}`}
-              className="h-6.5 border-[#fecaca] bg-white px-2 text-[11px] font-medium text-[#991b1b] hover:bg-[#fef2f2]"
-            >
-              {busyAction === 'remove' ? 'Removing...' : 'Remove'}
-            </Button>
+            {canAttach && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={triggerPicker}
+                  className="h-6.5 border-[#d6cec2] bg-white px-2 text-[11px] font-medium text-[#44403c] hover:bg-[#f3efe9]"
+                >
+                  {busyAction === 'upload' ? 'Uploading...' : 'Replace'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={handleRemove}
+                  aria-label={`Remove report for ${task.title}`}
+                  className="h-6.5 border-[#fecaca] bg-white px-2 text-[11px] font-medium text-[#991b1b] hover:bg-[#fef2f2]"
+                >
+                  {busyAction === 'remove' ? 'Removing...' : 'Remove'}
+                </Button>
+              </>
+            )}
           </div>
         </div>
       ) : (

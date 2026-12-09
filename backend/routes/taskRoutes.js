@@ -1,6 +1,8 @@
 import express from 'express';
 import { upload } from '../config/uploadConfig.js';
+import { protect, requirePermission } from '../middleware/authMiddleware.js';
 import {
+  addTaskComment,
   createTask,
   deleteTask,
   deleteTaskReport,
@@ -12,13 +14,16 @@ import {
 
 const taskRouter = express.Router();
 
-taskRouter.get('/', getTasks);
-taskRouter.get('/:id', getTaskById);
-taskRouter.post('/', createTask);
-taskRouter.put('/:id', updateTask);
-taskRouter.patch('/:id', updateTask);
-taskRouter.post('/:id/report', upload.single('file'), uploadTaskReport);
-taskRouter.delete('/:id/report', deleteTaskReport);
-taskRouter.delete('/:id', deleteTask);
+taskRouter.use(protect);
+
+taskRouter.get('/', requirePermission('tasks:read'), getTasks);
+taskRouter.get('/:id', requirePermission('tasks:read'), getTaskById);
+taskRouter.post('/', requirePermission('tasks:create'), createTask);
+taskRouter.post('/:id/comments', requirePermission('tasks:read'), addTaskComment);
+taskRouter.put('/:id', requirePermission('tasks:update'), updateTask);
+taskRouter.patch('/:id', requirePermission('tasks:update'), updateTask);
+taskRouter.post('/:id/report', requirePermission('tasks:update'), upload.single('file'), uploadTaskReport);
+taskRouter.delete('/:id/report', requirePermission('tasks:update'), deleteTaskReport);
+taskRouter.delete('/:id', requirePermission('tasks:delete'), deleteTask);
 
 export default taskRouter;
