@@ -1,5 +1,5 @@
 import aiConfig from '../config/aiConfig.js';
-import { askAI } from '../../ai/index.js';
+import { askAI } from '../ai/index.js';
 
 /**
  * POST /api/ai/ask
