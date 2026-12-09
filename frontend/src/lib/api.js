@@ -3,8 +3,16 @@ import axios from 'axios';
 export const TOKEN_STORAGE_KEY = 'pulseworks_token';
 export const USER_STORAGE_KEY = 'pulseworks_user';
 
+function resolveApiBaseUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '/api';
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: API_BASE_URL,
   timeout: 8000,
   withCredentials: true,
   headers: {

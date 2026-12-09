@@ -10,12 +10,19 @@ function signToken(user) {
   return jwt.sign({ id: user._id, role: user.role }, secret, { expiresIn: '7d' });
 }
 
+function getCookieOptions() {
+  const isProduction = env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
+    path: '/',
+  };
+}
+
 function setAuthCookie(res, token) {
   res.cookie(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
-    path: '/',
+    ...getCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
@@ -116,12 +123,7 @@ export async function login(req, res, next) {
 }
 
 export async function logout(_req, res) {
-  res.clearCookie(AUTH_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
-    path: '/',
-  });
+  res.clearCookie(AUTH_COOKIE_NAME, getCookieOptions());
   return res.status(200).json({ message: 'Logged out successfully.' });
 }
 

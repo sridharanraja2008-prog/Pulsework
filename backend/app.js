@@ -3,6 +3,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import corsConfig from './config/corsConfig.js';
 import helmetConfig from './config/helmetConfig.js';
+import logger from './config/logger.js';
 import { UPLOAD_DIRECTORY } from './config/uploadConfig.js';
 import { sanitizeInput } from './middleware/sanitizeMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
@@ -22,6 +23,20 @@ app.use(helmetConfig);
 app.use(cors(corsConfig));
 app.use(express.json({ limit: '1mb' }));
 app.use(sanitizeInput);
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const durationMs = Date.now() - start;
+    const logMethod = res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info';
+    logger[logMethod](`${req.method} ${req.originalUrl} ${res.statusCode} (${durationMs}ms)`, {
+      method: req.method,
+      url: req.originalUrl,
+      statusCode: res.statusCode,
+      durationMs,
+    });
+  });
+  next();
+});
 app.use('/uploads', express.static(UPLOAD_DIRECTORY, { index: false }));          
 app.use(
   '/api/uploads/files',
@@ -78,6 +93,13 @@ app.use((err, req, res, _next) => {
     statusCode = 409;
     message = 'Duplicate value for unique field';
   }
+
+  logger.error(message, {
+    statusCode,
+    method: req.method,
+    url: req.originalUrl,
+    stack: err.stack,
+  });
 
   res.status(statusCode).json({ message });
 });

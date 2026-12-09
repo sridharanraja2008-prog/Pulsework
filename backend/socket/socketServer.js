@@ -1,5 +1,6 @@
 import { Server } from 'socket.io';
 import corsConfig from '../config/corsConfig.js';
+import logger from '../config/logger.js';
 import {
   extractTokenFromHeaders,
   verifyJwtAndLoadUser,
@@ -30,12 +31,14 @@ export function initSocketServer(httpServer, app) {
       socket.user = user;
       return next();
     } catch (err) {
+      logger.warn('Socket authentication failed', { error: err.message });
       return next(new Error(err.message || 'Authentication error'));
     }
   });
 
   io.on('connection', async (socket) => {
     const userId = String(socket.user._id);
+    logger.info('Socket connected', { socketId: socket.id, userId, role: socket.user.role });
 
     socket.join('workspace:feed');
     socket.join(`user:${userId}`);
@@ -70,8 +73,8 @@ export function initSocketServer(httpServer, app) {
       }
     });
 
-    socket.on('disconnect', () => {
-      // Socket.IO automatically removes the socket from all rooms on disconnect
+    socket.on('disconnect', (reason) => {
+      logger.info('Socket disconnected', { socketId: socket.id, userId, reason });
     });
   });
 

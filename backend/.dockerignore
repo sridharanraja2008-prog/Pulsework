@@ -3,6 +3,8 @@ ai/node_modules
 .env
 ai/.env
 *.log
+logs/*.log
+!logs/.gitkeep
 uploads/*
 !uploads/.gitkeep
 tests

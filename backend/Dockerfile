@@ -7,7 +7,7 @@ RUN npm install --omit=dev
 
 COPY . .
 
-RUN mkdir -p uploads
+RUN mkdir -p uploads logs
 
 ENV NODE_ENV=production
 ENV PORT=5000

@@ -10,7 +10,19 @@ import {
   markNotificationRead,
 } from '@/lib/api';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '/';
+function resolveSocketUrl() {
+  const explicit = String(import.meta.env.VITE_SOCKET_URL || '').trim();
+  if (explicit) return explicit;
+  const apiBase = String(import.meta.env.VITE_API_BASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (apiBase && /^https?:\/\//i.test(apiBase)) {
+    return apiBase.replace(/\/api$/i, '');
+  }
+  return '/';
+}
+
+const SOCKET_URL = resolveSocketUrl();
 
 function prependUnique(list, item, maxItems = 50) {
   const itemId = item?.id || item?._id;
