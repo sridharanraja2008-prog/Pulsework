@@ -11,10 +11,24 @@ const configuredOrigins = (env.CLIENT_URL || '')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-const origins = Array.from(new Set([...defaultOrigins, ...configuredOrigins]));
+const allowedOrigins = new Set([...defaultOrigins, ...configuredOrigins]);
 
 const corsConfig = {
-  origin: origins,
+  origin(requestOrigin, callback) {
+    if (!requestOrigin) {
+      return callback(null, true);
+    }
+
+    const normalized = requestOrigin.replace(/\/+$/, '');
+    if (
+      allowedOrigins.has(normalized) ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked origin: ${requestOrigin}`));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,

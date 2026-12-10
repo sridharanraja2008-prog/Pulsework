@@ -18,6 +18,7 @@ import teamRoutes from './routes/teamRoutes.js';
 import projectRoutes from './routes/projectRoutes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(helmetConfig);
 app.use(cors(corsConfig));
@@ -42,6 +43,14 @@ app.use(
   '/api/uploads/files',
   express.static(UPLOAD_DIRECTORY, { index: false, fallthrough: false })
 );
+
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'pulseworks-ai-backend',
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  });
+});
 
 app.get(['/api/health', '/health'], (_req, res) => {
   res.status(200).json({
