@@ -1,6 +1,15 @@
-import { after, before, describe, it } from 'node:test';
-import assert from 'node:assert/strict';
+import '../config/loadEnv.js';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { unlink } from 'node:fs/promises';
+
+jest.setTimeout(30000);
+
+const assert = {
+  equal: (actual, expected) => expect(actual).toBe(expected),
+  notEqual: (actual, expected) => expect(actual).not.toBe(expected),
+  ok: (val) => expect(Boolean(val)).toBe(true),
+  deepEqual: (actual, expected) => expect(actual).toEqual(expected),
+};
 import http from 'node:http';
 import { join } from 'node:path';
 import mongoose from 'mongoose';
@@ -12,9 +21,10 @@ import { seedDatabase } from '../data/seedData.js';
 let mongod;
 let server;
 let baseUrl;
+let adminToken;
 const destroyedPublicIds = [];
 
-async function request(path, { method = 'GET', body, token } = {}) {
+async function request(path, { method = 'GET', body, token = adminToken } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -28,9 +38,19 @@ async function request(path, { method = 'GET', body, token } = {}) {
 }
 
 describe('PulseWorks-AI MongoDB API', () => {
-  before(async () => {
-    mongod = await MongoMemoryServer.create();
-    await mongoose.connect(mongod.getUri());
+  beforeAll(async () => {
+    try {
+      mongod = await MongoMemoryServer.create();
+      await mongoose.connect(mongod.getUri());
+    } catch {
+      mongod = null;
+      const fallbackUri =
+        process.env.MONGODB_URI?.trim() || 'mongodb://127.0.0.1:27017/pulseworks_ai_test';
+      await mongoose.connect(fallbackUri, {
+        dbName: 'pulseworks_ai_test',
+        serverSelectionTimeoutMS: 10000,
+      });
+    }
     await seedDatabase({ reset: true });
 
     let uploadCounter = 0;
@@ -61,13 +81,23 @@ describe('PulseWorks-AI MongoDB API', () => {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const { port } = server.address();
     baseUrl = `http://127.0.0.1:${port}`;
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'priya@pulseworks.ai', password: 'Password123!' }),
+    });
+    const loginData = await loginRes.json();
+    adminToken = loginData.token;
   });
 
-  after(async () => {
+  afterAll(async () => {
     delete app.locals.cloudinary;
     await new Promise((resolve) => server.close(resolve));
     await mongoose.disconnect();
-    await mongod.stop();
+    if (mongod) {
+      await mongod.stop();
+    }
   });
 
   it('includes Helmet security headers and reports connected MongoDB health', async () => {
@@ -134,6 +164,7 @@ describe('PulseWorks-AI MongoDB API', () => {
     );
     const reportRes = await fetch(`${baseUrl}/api/tasks/${created.data.id}/report`, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
       body: reportForm,
     });
     const reportJson = await reportRes.json();
@@ -154,6 +185,7 @@ describe('PulseWorks-AI MongoDB API', () => {
     );
     const replaceRes = await fetch(`${baseUrl}/api/tasks/${created.data.id}/report`, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
       body: jpgForm,
     });
     const replaceJson = await replaceRes.json();
@@ -183,6 +215,7 @@ describe('PulseWorks-AI MongoDB API', () => {
     );
     const pngRes = await fetch(`${baseUrl}/api/tasks/${created.data.id}/report`, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
       body: pngForm,
     });
     const pngJson = await pngRes.json();
@@ -250,6 +283,7 @@ describe('PulseWorks-AI MongoDB API', () => {
 
       const uploaded = await fetch(`${baseUrl}/api/uploads`, {
         method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` },
         body: formData,
       });
       const uploadData = await uploaded.json();
@@ -273,6 +307,7 @@ describe('PulseWorks-AI MongoDB API', () => {
     );
     const rejected = await fetch(`${baseUrl}/api/uploads`, {
       method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
       body: invalidFormData,
     });
     assert.equal(rejected.status, 400);
@@ -301,7 +336,7 @@ describe('PulseWorks-AI MongoDB API', () => {
     assert.equal(login.status, 200);
     const token = login.data.token;
 
-    const unauthMe = await request('/api/auth/me');
+    const unauthMe = await request('/api/auth/me', { token: null });
     assert.equal(unauthMe.status, 401);
 
     const me = await request('/api/auth/me', { token });

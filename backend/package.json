@@ -9,7 +9,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node seed.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -26,6 +26,7 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
+    "jest": "^30.5.2",
     "mongodb-memory-server": "^11.4.0"
   },
   "config": {

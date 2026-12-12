@@ -1,8 +1,12 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from '@jest/globals';
 import jwt from 'jsonwebtoken';
 import { env } from 'node:process';
 import { authorize, protect, requirePermission } from '../middleware/authMiddleware.js';
+
+const assert = {
+  equal: (actual, expected) => expect(actual).toBe(expected),
+  match: (actual, regex) => expect(actual).toMatch(regex),
+};
 
 function createRes() {
   return {

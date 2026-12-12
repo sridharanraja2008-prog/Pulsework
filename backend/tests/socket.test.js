@@ -1,7 +1,11 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert/strict';
+import { describe, expect, it } from '@jest/globals';
 import http from 'node:http';
 import express from 'express';
+
+const assert = {
+  equal: (actual, expected) => expect(actual).toBe(expected),
+  deepEqual: (actual, expected) => expect(actual).toEqual(expected),
+};
 import {
   AUTH_COOKIE_NAME,
   extractTokenFromHeaders,
